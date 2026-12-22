@@ -22,12 +22,12 @@ pnpm install
 pnpm dev
 ```
 
-| Comando | |
-| --- | --- |
-| `pnpm build` | Compila para producción |
-| `pnpm start` | Sirve lo compilado |
-| `pnpm lint` | Revisa con Biome |
-| `pnpm format` | Da formato |
+| Comando       |                         |
+| ------------- | ----------------------- |
+| `pnpm build`  | Compila para producción |
+| `pnpm start`  | Sirve lo compilado      |
+| `pnpm lint`   | Revisa con Biome        |
+| `pnpm format` | Da formato              |
 
 Para activar el botón de descarga, copia `.env.example` a `.env.local` y pon la dirección del instalador en `NEXT_PUBLIC_DOWNLOAD_URL`.
 
