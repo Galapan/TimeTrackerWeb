@@ -1,6 +1,7 @@
 import { Station } from '@/components/conti/station';
 import { Action } from '@/components/ui/action';
 import { Download } from '@/components/ui/download';
+import { Showreel } from '@/components/ui/showreel';
 
 export function Hero() {
   return (
@@ -20,8 +21,10 @@ export function Hero() {
               TimeTracker registra en qué trabaja tu despacho contable en Windows, reconoce de qué
               cliente es y te dice cuánto deja cada uno.
             </p>
-            <div className="mt-6 flex flex-wrap gap-3 lg:mt-10">
+            {/* En dos columnas, los botones que no caben bajan de línea antes de tocar a Conti. */}
+            <div className="mt-6 flex flex-wrap gap-3 split:max-w-[calc(100%-var(--conti-hero)-1.5rem)] lg:mt-10">
               <Action href="#registro">Ver cómo funciona</Action>
+              <Showreel />
               <Download className="max-lg:hidden" />
             </div>
           </div>

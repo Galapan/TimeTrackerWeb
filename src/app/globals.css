@@ -275,6 +275,73 @@
   }
 }
 
+/* El video de la portada cubre la página con su mismo fondo. Entra en dos tiempos: la página se
+ * oscurece y después llega el video. Al cerrar, al revés: se va el video y vuelve la página. Los fundidos van con ease-in-out: con --ease-out casi todo el
+ * cambio ocurre al principio y se siente como un corte. */
+.showreel {
+  overscroll-behavior: contain;
+  transition: opacity 500ms ease-in-out;
+
+  @starting-style {
+    opacity: 0;
+  }
+  &[data-leaving] {
+    opacity: 0;
+    transition-delay: 300ms;
+  }
+
+  &::backdrop {
+    background: none;
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+}
+/* La transición solo está en `data-ready`: al volver a abrirlo, empieza oculto sin animarse. */
+.showreel-film {
+  opacity: 0;
+
+  &[data-ready] {
+    opacity: 1;
+    transition:
+      opacity 700ms ease-in-out 300ms,
+      scale 1100ms var(--ease-out) 300ms;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &:not([data-ready]),
+    .showreel[data-leaving] & {
+      scale: 0.94;
+    }
+  }
+  .showreel[data-leaving] & {
+    opacity: 0;
+    transition:
+      opacity 500ms ease-in-out,
+      scale 800ms ease-in-out;
+  }
+}
+.showreel-close {
+  top: calc(1rem + env(safe-area-inset-top));
+  right: calc(1rem + env(safe-area-inset-right));
+}
+/* La muestra del video al pasar el cursor por su botón. */
+.showreel-preview {
+  box-shadow: 0 24px 48px -16px rgb(0 0 0 / 0.7);
+  transform-origin: 50% 100%;
+  opacity: 0;
+  scale: 0.92;
+  transition:
+    opacity 200ms ease-in-out,
+    scale 200ms ease-in-out;
+
+  &[data-visible] {
+    opacity: 1;
+    scale: 1;
+    transition:
+      opacity 300ms ease-in-out,
+      scale 450ms var(--ease-out);
+  }
+}
+
 /* Portada en dos columnas: en pantallas anchas y en el teléfono acostado. */
 @custom-variant split {
   @media (min-width: 64rem) {
