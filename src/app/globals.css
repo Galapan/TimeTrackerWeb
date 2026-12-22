@@ -1,0 +1,330 @@
+@import "tailwindcss";
+
+/*
+ * Capas de la página, de atrás hacia adelante:
+ *   z-0   fondos de sección (el marfil de privacidad)
+ *   z-10  Conti
+ *   z-20  contenido
+ *   z-30  barra de la visita
+ *   z-50  la entrada
+ *   z-60  Conti durante la entrada
+ * Las secciones no crean contexto de apilamiento propio (sin transform, opacity ni z-index), así
+ * Conti puede pasar entre el fondo de una y su contenido.
+ */
+
+@theme {
+  /* Solo existen los colores del producto. */
+  --color-*: initial;
+  --color-page: #121214;
+  --color-surface: #161618;
+  --color-raised: #1e1e21;
+  --color-raised-hover: #26262a;
+  --color-line: #ededed14;
+  --color-line-strong: #ededed26;
+  --color-ink: #ededed;
+  --color-ink-2: #a1a1a6;
+  --color-ink-3: #85858b;
+  --color-gold: #e2c88f;
+  --color-negative: #e5484d;
+  --color-warn: #f0b35a;
+
+  /* Conti: marfil de los ojos y azul del cuerpo. Con ellos se pinta la sección de privacidad. */
+  --color-ivory: #f6f2ea;
+  --color-navy: #0f1b2d;
+  --color-navy-2: #4b566a;
+
+  --font-sans: var(--font-host), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, monospace;
+
+  --text-display: clamp(4rem, min(0.5rem + 18vw, 22svh), 8.5rem);
+  --text-display--line-height: 0.94;
+  --text-display--letter-spacing: -0.045em;
+  --text-title: clamp(2.75rem, min(1.25rem + 4.6vw, 11svh), 5.5rem);
+  --text-title--line-height: 1;
+  --text-title--letter-spacing: -0.04em;
+  --text-large: clamp(1.5rem, 1.1rem + 1.7vw, 2.5rem);
+  --text-large--line-height: 1.15;
+  --text-large--letter-spacing: -0.025em;
+  --text-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-lead--line-height: 1.5;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 160ms;
+  --default-transition-timing-function: var(--ease-out);
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --text-display: clamp(5rem, min(1rem + 10vw, 19svh), 10.5rem);
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-page);
+  }
+
+  body {
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 500;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-page);
+  }
+
+  :where(a, button, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus, var(--color-gold));
+    outline-offset: 3px;
+  }
+
+  /* Las secciones reciben el foco al llegar por un enlace; no son controles. */
+  section[tabindex="-1"]:focus-visible {
+    outline: none;
+  }
+
+  button {
+    cursor: pointer;
+  }
+}
+
+@utility shell {
+  width: 100%;
+  max-width: 96rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+
+  @media (min-width: 48rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* Diámetro de Conti en la portada, su tamaño más grande: de ahí solo se reduce. */
+:root {
+  --conti-hero: 84vw;
+
+  @variant split {
+    /* El tope deja libre el titular, que tampoco crece más. */
+    --conti-hero: min(40vw, 62svh, 43rem);
+  }
+}
+
+/* El dibujo fijo de la portada cede su lugar al animado en cuanto este puede moverse. */
+.conti-layer {
+  visibility: hidden;
+
+  /* El componente se recorta a su caja; aquí las estrellas y las ondas pueden salir de ella. */
+  > aura-cristal {
+    overflow: visible;
+  }
+}
+:root[data-conti-ready] {
+  .conti-layer {
+    visibility: visible;
+  }
+  .conti-still {
+    visibility: hidden;
+  }
+}
+
+/* Portada: espera a que la entrada se abra. Las líneas suben desde una máscara cuando el círculo
+ * las alcanza, y el resto aparece.
+ *
+ * En toda la página, el texto se mueve con top, left o bottom y no con transform: con transform,
+ * Firefox lo pinta entre dos píxeles y se ve desenfocado hasta que la animación termina. */
+.hero-line {
+  display: block;
+  overflow: clip;
+  /* Sin esto, la máscara recorta los trazos que bajan de la línea. */
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+
+  > span {
+    display: block;
+    position: relative;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-line > span {
+    animation: hero-rise 700ms var(--ease-out) 120ms both;
+  }
+  .hero-line + .hero-line > span {
+    animation-delay: 190ms;
+  }
+  .hero-rest {
+    animation: hero-fade 500ms var(--ease-out) 300ms both;
+  }
+  :root:not([data-intro="open"], [data-intro="done"]) :is(.hero-line > span, .hero-rest) {
+    @media (scripting: enabled) {
+      animation-play-state: paused;
+    }
+  }
+}
+@keyframes hero-rise {
+  from {
+    top: 1.2em;
+  }
+}
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.title-line {
+  position: relative;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+
+/* Barra de la visita y su índice, que crece desde ella. */
+.visit-bar {
+  box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.6);
+  margin-bottom: env(safe-area-inset-bottom);
+  transition:
+    bottom 400ms var(--ease-out),
+    visibility 400ms;
+
+  &[data-away],
+  &[data-home] {
+    /* Su alto y 2rem más. */
+    bottom: calc(-5.5rem - env(safe-area-inset-bottom));
+    visibility: hidden;
+  }
+  /* En una columna, la portada es de Conti: la barra entra con la primera sección. */
+  &[data-home] {
+    @variant split {
+      bottom: 1rem;
+      visibility: visible;
+    }
+  }
+
+  /* Sin movimiento se funde. Aun así baja, ya invisible: Conti mira dónde está (travel.ts). */
+  @media (prefers-reduced-motion: reduce) {
+    transition:
+      opacity 200ms,
+      visibility 200ms,
+      bottom 0s;
+
+    &[data-away],
+    &[data-home] {
+      opacity: 0;
+      transition-delay: 0s, 0s, 200ms;
+    }
+    &[data-home] {
+      @variant split {
+        opacity: 1;
+        transition-delay: 0s;
+      }
+    }
+  }
+
+  @media (scripting: none) {
+    display: none;
+  }
+}
+.index-panel {
+  position: fixed;
+  inset: auto 0 calc(5.25rem + env(safe-area-inset-bottom));
+  margin-inline: auto;
+  box-shadow: 0 24px 48px -16px rgb(0 0 0 / 0.7);
+  /* El centro del botón que lo abre. */
+  transform-origin: calc(100% - 28px) 100%;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
+
+  &:popover-open {
+    opacity: 1;
+    transition-duration: 220ms;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(8px) scale(0.97);
+
+    &:popover-open {
+      transform: none;
+
+      @starting-style {
+        transform: translateY(8px) scale(0.97);
+      }
+    }
+  }
+}
+
+/* Portada en dos columnas: en pantallas anchas y en el teléfono acostado. */
+@custom-variant split {
+  @media (min-width: 64rem) {
+    @slot;
+  }
+  @media (min-width: 40rem) and (max-height: 34.99rem) {
+    @slot;
+  }
+}
+
+/* Sin movimiento, sin JavaScript o en una ventana muy baja, las escenas se ven completas y quietas. */
+@custom-variant still {
+  @media (prefers-reduced-motion: reduce) {
+    @slot;
+  }
+  @media (scripting: none) {
+    @slot;
+  }
+  @media (max-height: 34.99rem) {
+    @slot;
+  }
+}
+
+/* La respuesta de Conti llega palabra por palabra. */
+.spoken {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: spoken 320ms var(--ease-out) both;
+  }
+}
+@keyframes spoken {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Tachado que se dibuja con el scroll. Es un fondo para que siga el texto si se parte en líneas. */
+.never span {
+  color: rgb(15 27 45 / 0.6);
+  background: linear-gradient(var(--color-navy), var(--color-navy)) no-repeat 0 58% / 100% 0.07em;
+}
+
+/* El nombre ocupa todo el ancho de la página: mide 5.18 veces su cuerpo de letra. */
+.wordmark {
+  --pad: 1.25rem;
+  font-size: calc((min(100vw, 96rem) - 2 * var(--pad)) / 5.18);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  margin-left: -0.04em;
+
+  @media (min-width: 48rem) {
+    --pad: 2.5rem;
+  }
+}
